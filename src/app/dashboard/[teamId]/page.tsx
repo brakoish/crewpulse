@@ -1,6 +1,6 @@
 "use client";
 import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
@@ -15,17 +15,18 @@ export default function TeamDetail() {
   const [data, setData] = useState<any>(null);
   const [copied, setCopied] = useState(false);
 
+  const fetchResults = useCallback(async () => {
+    const res = await fetch(`/api/pulse/results?teamId=${teamId}`);
+    if (res.ok) setData(await res.json());
+  }, [teamId]);
+
   useEffect(() => {
     if (status === "unauthenticated") router.push("/login");
     if (status === "authenticated") fetchResults();
-  }, [status]);
-
-  const fetchResults = async () => {
-    const res = await fetch(`/api/pulse/results?teamId=${teamId}`);
-    if (res.ok) setData(await res.json());
-  };
+  }, [status, router, fetchResults]);
 
   const copyLink = () => {
+    if (typeof window === 'undefined') return;
     const url = `${window.location.origin}/p/${data?.team?.slug}`;
     navigator.clipboard.writeText(url);
     setCopied(true);
@@ -69,7 +70,7 @@ export default function TeamDetail() {
       <div className="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] mb-8 flex items-center justify-between">
         <div>
           <p className="text-sm text-zinc-500">Share this with your team:</p>
-          <p className="text-violet-400 font-mono">{window.location.origin}/p/{data.team.slug}</p>
+          <p className="text-violet-400 font-mono">{typeof window !== 'undefined' ? window.location.origin : ''}/p/{data.team.slug}</p>
         </div>
         <button onClick={copyLink} className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm transition">
           {copied ? "Copied! ✓" : "Copy Link"}

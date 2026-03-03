@@ -4,6 +4,8 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { nanoid } from "nanoid";
 
+export const dynamic = "force-dynamic";
+
 function generateSlug() {
   return nanoid(8).toLowerCase();
 }

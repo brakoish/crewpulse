@@ -1,6 +1,6 @@
 "use client";
 import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -11,15 +11,15 @@ export default function Dashboard() {
   const [newTeamName, setNewTeamName] = useState("");
   const [creating, setCreating] = useState(false);
 
+  const fetchTeams = useCallback(async () => {
+    const res = await fetch("/api/teams");
+    if (res.ok) setTeams(await res.json());
+  }, []);
+
   useEffect(() => {
     if (status === "unauthenticated") router.push("/login");
     if (status === "authenticated") fetchTeams();
-  }, [status]);
-
-  const fetchTeams = async () => {
-    const res = await fetch("/api/teams");
-    if (res.ok) setTeams(await res.json());
-  };
+  }, [status, router, fetchTeams]);
 
   const createTeam = async (e: React.FormEvent) => {
     e.preventDefault();

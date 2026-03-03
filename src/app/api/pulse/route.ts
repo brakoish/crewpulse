@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
 
+export const dynamic = "force-dynamic";
+
 // GET pulse by team slug (public)
 export async function GET(req: NextRequest) {
   const slug = req.nextUrl.searchParams.get("slug");
